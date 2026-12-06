@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Palet sesuai Panduan UI/UX RBR */
+@theme {
+  /* Palet baru sesuai mockup: biru tua + oranye, hijau untuk status positif */
+  --color-biru: #123A6B;
+  --color-biru-tua: #0B2649;
+  --color-biru-muda: #E9EFF8;
+  --color-oranye: #F07A1A;
+  --color-oranye-tua: #D9640A;
+  --color-oranye-muda: #FFF1E4;
+  --color-ok: #2E7D32;
+  --color-ok-tua: #1E5E22;
+  --color-ok-muda: #E3F4E1;
+  --color-tanah: #8A5A35;
+  --color-kuning: #FFF2CC;
+  --color-merah: #A83232;
+  --color-teks: #1B2433;
+  --color-latar: #F8F5EF;
+  --color-garis: #E6E1D8;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--color-latar);
+  color: var(--color-teks);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Fokus keyboard yang jelas */
+:focus-visible {
+  outline: 3px solid #F07A1A;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@layer components {
+  .label {
+    @apply mb-1.5 block font-semibold text-teks;
+  }
+  .hint {
+    @apply mt-1 block text-sm text-[#59625A];
+  }
+  .input {
+    @apply block min-h-11 w-full rounded-xl border-2 border-[#D5DBE5] bg-white px-3 py-2 text-base text-teks placeholder:text-[#8A938A] focus:border-biru focus:outline-none;
+  }
+  .input:user-invalid {
+    @apply border-merah;
+  }
+  
+.choice {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border-2 border-[#D5DBE5] bg-white px-3 py-2 has-[:checked]:border-oranye has-[:checked]:bg-oranye-muda;
+  }
+  .choice input {
+    @apply size-5 accent-oranye;
+  }
+  .fieldset {
+    @apply rounded-2xl border border-garis bg-white p-4 sm:p-5;
+  }
+  .legend {
+    @apply px-1 text-lg font-bold;
+  }
+}

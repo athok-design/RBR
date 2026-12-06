@@ -1,0 +1,13 @@
+-- =====================================================================
+-- 0035: Peserta lengkap = langsung terjadwal.
+-- * rbr_propose_schedule: setelah pemohon memilih peserta (jumlah tepat),
+--   semua peserta otomatis 'agreed', kegiatan & permintaan langsung 'scheduled'.
+-- * rbr_participant_consent(p_agree=false) kini berarti "Tidak bisa hadir"
+--   (boleh selama kegiatan belum dikonfirmasi selesai):
+--   - peserta balasan: ganti rugi, atau keluar tanpa ganti rugi bila tanggal
+--     permintaan pernah diganti (requests.rescheduled);
+--   - pendaftar biasa: keluar, pendaftarannya 'withdrawn'.
+--   Kegiatan kembali 'awaiting_participant_consent' (= menunggu pengganti),
+--   permintaan 'selection'; pemohon memilih pengganti lalu otomatis terjadwal lagi.
+-- (Isi lengkap fungsi diterapkan langsung ke database lewat migrasi ini.)
+-- =====================================================================
