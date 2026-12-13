@@ -22,6 +22,8 @@
 }
 
 html { -webkit-text-size-adjust: 100%; }
+/* Cegah pita putih di kanan: elemen yang melebihi lebar layar dipotong, bukan bikin geser/zoom. clip aman untuk header sticky. */
+html, body { overflow-x: clip; max-width: 100%; }
 body {
   background: var(--color-latar);
   color: var(--color-teks);
