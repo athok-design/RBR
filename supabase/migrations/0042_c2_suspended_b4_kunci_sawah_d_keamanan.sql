@@ -1,0 +1,4 @@
+-- C2: status akun 'suspended' (Ditangguhkan) — izinkan login & bayar, blokir buat permintaan/daftar.
+-- B4: kunci ubah LUAS sawah saat ada aktivitas aktif (helper rbr_private.has_active_involvement).
+-- D (keamanan): NIK unik; hapus policy UPDATE langsung ke profiles agar role/status tak bisa diubah warga.
+-- Diterapkan langsung ke Supabase (fungsi: me, rbr_set_warga_status[+reason], rbr_save_field, rbr_save_request, rbr_apply).

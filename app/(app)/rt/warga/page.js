@@ -12,7 +12,7 @@ import { getWilayah } from '@/lib/wilayah';
 
 export const metadata = { title: 'Data warga' };
 
-const STATUS = { pending: { label: 'Menunggu verifikasi', tone: 'yellow' }, active: { label: 'Aktif', tone: 'green' }, inactive: { label: 'Nonaktif', tone: 'gray' } };
+const STATUS = { pending: { label: 'Menunggu verifikasi', tone: 'yellow' }, active: { label: 'Aktif', tone: 'green' }, suspended: { label: 'Ditangguhkan', tone: 'red' }, inactive: { label: 'Nonaktif', tone: 'gray' } };
 
 export default async function WargaRtPage() {
   const me = await requireProfile(['admin_rt']);
@@ -98,10 +98,22 @@ export default async function WargaRtPage() {
                     </div>
                   ) : null}
 
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-garis pt-3">
+                  <div className="mt-4 space-y-3 border-t border-garis pt-3">
                     {w.status === 'active' ? (
-                      <ActionForm action={setWargaStatus.bind(null, w.id, 'inactive')} submitLabel="Nonaktifkan akun" variant="danger-outline" className="[&>div]:mt-0"
-                        confirm={`${w.full_name} tidak dapat memakai aplikasi sampai diaktifkan kembali. Catatan lamanya tetap tersimpan.`} confirmLabel="Ya, nonaktifkan" />
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <ActionForm action={setWargaStatus.bind(null, w.id, 'suspended')} submitLabel="Tangguhkan akun" variant="danger-outline" className="[&>div]:mt-0"
+                          confirm={`${w.full_name} tetap bisa masuk dan menyelesaikan utang/pembayaran, tapi tidak bisa membuat permintaan atau mendaftar membantu sampai dipulihkan.`} confirmLabel="Ya, tangguhkan">
+                          <label htmlFor={`sr-${w.id}`} className="label">Alasan menangguhkan</label>
+                          <input id={`sr-${w.id}`} name="reason" required maxLength={200} className="input" placeholder="Contoh: berulang kali tidak membalas" />
+                        </ActionForm>
+                        <ActionForm action={setWargaStatus.bind(null, w.id, 'inactive')} submitLabel="Nonaktifkan akun" variant="danger-outline" className="[&>div]:mt-0"
+                          confirm={`${w.full_name} tidak dapat memakai aplikasi sama sekali sampai diaktifkan kembali. Catatan lamanya tetap tersimpan.`} confirmLabel="Ya, nonaktifkan">
+                          <label htmlFor={`ir-${w.id}`} className="label">Alasan menonaktifkan</label>
+                          <input id={`ir-${w.id}`} name="reason" required maxLength={200} className="input" />
+                        </ActionForm>
+                      </div>
+                    ) : w.status === 'suspended' ? (
+                      <ActionForm action={setWargaStatus.bind(null, w.id, 'active')} submitLabel="Pulihkan akun (cabut penangguhan)" submitIcon="check" variant="secondary" className="[&>div]:mt-0" />
                     ) : w.status === 'inactive' ? (
                       <ActionForm action={setWargaStatus.bind(null, w.id, 'active')} submitLabel="Aktifkan kembali" submitIcon="check" variant="secondary" className="[&>div]:mt-0" />
                     ) : null}

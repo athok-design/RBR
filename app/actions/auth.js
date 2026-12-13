@@ -26,7 +26,7 @@ export async function login(prev, formData) {
     return { error: 'Username/email atau kata sandi tidak cocok.' };
   }
   const { data: profile } = await supabase.rpc('rbr_my_profile');
-  if (!profile || profile.status !== 'active') redirect('/menunggu-verifikasi');
+  if (!profile || !['active', 'suspended'].includes(profile.status)) redirect('/menunggu-verifikasi');
   redirect(HOME_BY_ROLE[profile.role] || '/');
 }
 
@@ -102,6 +102,20 @@ export async function changePassword(prev, formData) {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: 'Kata sandi gagal diganti. Coba lagi.' };
   return { ok: 'Kata sandi berhasil diganti. Gunakan kata sandi baru saat masuk berikutnya.' };
+}
+
+export async function forcedPasswordChange(prev, formData) {
+  const password = String(formData.get('password') || '');
+  const password2 = String(formData.get('password2') || '');
+  if (password.length < 8) return { error: 'Kata sandi baru minimal 8 karakter.' };
+  if (password !== password2) return { error: 'Ulangi kata sandi belum sama.' };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/masuk');
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: 'Kata sandi gagal diganti. Coba lagi.' };
+  await supabase.rpc('rbr_password_changed');
+  redirect('/');
 }
 
 export async function logout() {

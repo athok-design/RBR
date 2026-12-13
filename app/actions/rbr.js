@@ -214,11 +214,15 @@ export async function updateProfile(prev, fd) {
   return { ok: 'Profil diperbarui.' };
 }
 
-export async function setWargaStatus(userId, status) {
-  const { error } = await rpc('rbr_set_warga_status', { p_user: userId, p_status: status });
+export async function setWargaStatus(userId, status, prev, fd) {
+  const reason = fd && typeof fd.get === 'function' ? s(fd, 'reason') : '';
+  const { error } = await rpc('rbr_set_warga_status', { p_user: userId, p_status: status, p_reason: reason || null });
   if (error) return { error };
   refresh('/rt/warga', '/rt');
-  return { ok: status === 'active' ? 'Warga diverifikasi dan dapat memakai aplikasi.' : 'Akun warga dinonaktifkan.' };
+  const msg = status === 'active' ? 'Warga diverifikasi dan dapat memakai aplikasi.'
+    : status === 'suspended' ? 'Akun warga ditangguhkan. Ia masih bisa masuk dan menyelesaikan utang, tapi tak bisa membuat permintaan atau mendaftar membantu.'
+    : 'Akun warga dinonaktifkan.';
+  return { ok: msg };
 }
 
 // Admin membuatkan kata sandi baru untuk warga (akun warga tidak memakai email)

@@ -207,6 +207,14 @@ export default function AppShell({ profile, todoCount = 0, children }) {
           </p>
         </div>
       ) : null}
+      {profile.status === 'suspended' ? (
+        <div className="border-b border-[#F2C0C0] bg-[#FBEAEA]">
+          <p className="mx-auto max-w-6xl px-4 py-2 text-sm text-merah">
+            <Icon name="alert" size={16} className="mr-1 inline" />
+            Akun Anda sedang <strong>ditangguhkan Admin</strong>. Anda tetap bisa menyelesaikan utang, ganti rugi, dan tarif selisih, tetapi tidak bisa membuat permintaan atau mendaftar membantu sampai dipulihkan.
+          </p>
+        </div>
+      ) : null}
 
       <main id="isi" className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:py-7">
         {children}

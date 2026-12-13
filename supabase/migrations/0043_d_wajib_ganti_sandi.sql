@@ -1,0 +1,2 @@
+-- D: profiles.must_change_password — warga wajib ganti sandi saat login pertama setelah Admin reset.
+-- rbr_admin_reset_password menyetel flag; rbr_password_changed() menghapusnya; requireProfile mengalihkan ke /ganti-sandi-wajib.
