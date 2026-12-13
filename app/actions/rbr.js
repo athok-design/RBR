@@ -349,13 +349,19 @@ export async function deactivateField(fieldId) {
 
 export async function verifyField(fieldId, prev, fd) {
   const area = s(fd, 'area').replace(',', '.');
+  const status = s(fd, 'status') || 'terverifikasi';
   const { error } = await rpc('rbr_verify_field', {
-    p_id: fieldId, p_status: 'terverifikasi', p_note: s(fd, 'note'),
+    p_id: fieldId, p_status: status, p_note: s(fd, 'note'),
     p_area: area ? Number(area) : null, p_unit: area ? s(fd, 'unit') : null,
   });
   if (error) return { error };
-  refresh('/rt/sawah');
-  return { ok: 'Luas sawah dikoreksi dan tercatat di riwayat.' };
+  refresh('/rt/sawah', '/sawah', '/rt/warga');
+  const msg = status === 'terverifikasi'
+    ? 'Sawah terverifikasi \u2014 siap dipakai warga untuk permintaan dan balasan.'
+    : status === 'dalam_pemeriksaan'
+      ? 'Sawah ditandai sedang diperiksa.'
+      : 'Verifikasi dibatalkan; sawah perlu diperiksa ulang sebelum dipakai.';
+  return { ok: msg };
 }
 
 // ---------------- Tarif & tarif selisih ----------------
