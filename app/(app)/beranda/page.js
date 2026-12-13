@@ -132,10 +132,9 @@ export default async function BerandaPage() {
             width={582}
             height={260}
             priority
-            className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-center sm:w-[58%]"
+            className="absolute inset-0 h-full w-full object-cover object-center sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[58%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-biru-tua via-biru-tua/90 via-45% to-transparent" aria-hidden="true" />
-          <div className="absolute inset-0 bg-gradient-to-b from-biru-tua via-biru-tua/55 via-40% to-transparent" aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-r from-biru-tua via-biru-tua/85 to-biru-tua/45 sm:via-biru-tua/90 sm:to-transparent" aria-hidden="true" />
           <div className="relative max-w-[62%] px-5 pb-16 pt-7 sm:max-w-[55%] sm:px-9 sm:pb-24 sm:pt-10">
             <p className="mb-2 text-sm font-semibold text-white/80">Halo, {me.full_name.split(' ')[0]} · {me.rt_name}</p>
             <h1 className="text-[26px] font-extrabold leading-tight text-[#CFE0FF] sm:text-[40px]">

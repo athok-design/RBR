@@ -1,36 +1,36 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import ActionForm from './ActionForm';
 import Icon from './Icon';
-import { todayWib } from '@/lib/format';
+import { todayWib, formatM2 } from '@/lib/format';
 
-
-// Teks lokasi otomatis dari bidang sawah yang dipilih
+// Teks lokasi otomatis dari bidang sawah
 export function fieldLocation(f) {
   return f ? [f.label, f.location_note, f.rt_name].filter(Boolean).join(', ') : '';
 }
 
 export default function RequestForm({ action, initial, workTypes = [], fields = [], published = false }) {
   const r = initial || {};
-  const [fieldId, setFieldId] = useState(r.field_id || '');
   const [wtId, setWtId] = useState(r.work_type_id || '');
   const wt = workTypes.find((w) => w.id === wtId);
-  const [loc, setLoc] = useState(r.location || '');
-  const sawahDipilih = fields.find((x) => x.id === fieldId);
-  const verifiedFields = fields.filter((f) => f.status === 'terverifikasi');
-  const area = sawahDipilih ? Number(sawahDipilih.area_value) * (sawahDipilih.area_unit === 'ha' ? 10000 : 1) : 0;
 
-  // Ringkasan yang wajib ditinjau sebelum menerbitkan
+  // Satu warga = satu sawah. Sistem otomatis memakai sawah terverifikasi; tidak ada pilihan bidang.
+  const sawah = fields.find((f) => f.status === 'terverifikasi') || null;
+  const belumVerif = !sawah && fields.length > 0;
+  const belumPunya = fields.length === 0;
+  const area = sawah ? Number(sawah.area_value) * (sawah.area_unit === 'ha' ? 10000 : 1) : 0;
+  const [loc, setLoc] = useState(r.location || fieldLocation(sawah));
+
   function summary(fd) {
     if (fd.get('intent') !== 'publish' || published) return null;
     return (
       <dl className="grid gap-1">
         <div><dt className="inline font-semibold">Pekerjaan: </dt><dd className="inline">{workTypes.find((w) => w.id === fd.get('work_type_id'))?.name || '—'}</dd></div>
         <div><dt className="inline font-semibold">Lokasi: </dt><dd className="inline">{fd.get('location') || '—'}</dd></div>
-        <div><dt className="inline font-semibold">Lahan dikerjakan: </dt><dd className="inline">seluruh {sawahDipilih?.label || 'sawah'} = {area > 0 ? area.toLocaleString('id-ID') : '—'} m²</dd></div>
+        <div><dt className="inline font-semibold">Lahan dikerjakan: </dt><dd className="inline">seluruh {sawah?.label || 'sawah'} = {area > 0 ? area.toLocaleString('id-ID') : '—'} m²</dd></div>
         <div><dt className="inline font-semibold">Tenaga & tanggal: </dt><dd className="inline">{wt?.workers ?? '—'} orang · {fd.get('date_start')} jam {fd.get('work_time')} WIB</dd></div>
-        <div><dt className="inline font-semibold">Kesepakatan balasan: </dt><dd className="inline">Bersedia membalas bantuan (imbal balik)</dd></div>
         <p className="mt-2 text-sm">Setelah terbit, warga satu desa dapat mendaftar membantu. Anda yang memilih peserta.</p>
       </dl>
     );
@@ -73,42 +73,24 @@ export default function RequestForm({ action, initial, workTypes = [], fields = 
               Tenaga untuk <strong>{wt.name}</strong>: <strong>{wt.workers} orang</strong> <span className="text-sm">(ditetapkan Admin)</span>
             </p>
           ) : null}
-          {verifiedFields.length ? (
-            <div className="mt-4">
-              <label htmlFor="field_id" className="label">Bidang sawah</label>
-              <select
-                id="field_id"
-                name="field_id"
-                value={fieldId}
-                onChange={(e) => {
-                  setFieldId(e.target.value);
-                  const f = fields.find((x) => x.id === e.target.value);
-                  if (f) setLoc(fieldLocation(f));
-                }}
-                required
-                className="input"
-              >
-                <option value="" disabled>Pilih bidang sawah</option>
-                {verifiedFields.map((f) => <option key={f.id} value={f.id}>{f.label} · {Number(f.area_value).toLocaleString('id-ID')} {f.area_unit} · {f.rt_name}</option>)}
-              </select>
-              <span className="hint">Lokasi terisi otomatis. Luas bidang ini dibandingkan dengan sawah tiap pembantu untuk menghitung tarif selisih.</span>
-            </div>
-          ) : fields.length ? (
-            <p className="mt-4 rounded-lg bg-oranye-muda px-3 py-2 text-[15px]">Sawah Anda <strong>belum diverifikasi Admin</strong>. Permintaan bisa diterbitkan setelah Admin memverifikasi data sawah Anda di menu <strong>Data Sawah</strong>.</p>
+
+          {/* Sawah otomatis (tanpa pilihan) */}
+          {sawah ? (
+            <p className="mt-4 rounded-lg bg-biru-muda px-3 py-2 text-[15px]">
+              Sawah yang dikerjakan: <strong>seluruh {sawah.label} = {formatM2(sawah.area_m2 ?? area)}</strong>
+              <span className="block text-sm">Bantuan selalu untuk seluruh bidang sawah Anda. Luas ini dibandingkan dengan sawah tiap pembantu untuk menghitung tarif selisih.</span>
+            </p>
+          ) : belumVerif ? (
+            <p className="mt-4 rounded-lg bg-oranye-muda px-3 py-2 text-[15px]">Sawah Anda <strong>belum diverifikasi Admin</strong>. Permintaan bisa diterbitkan setelah Admin memverifikasi data sawah Anda di menu <Link href="/sawah" className="font-semibold text-biru underline">Data Sawah</Link>.</p>
           ) : (
-            <p className="mt-4 rounded-lg bg-oranye-muda px-3 py-2 text-[15px]">Anda belum punya data sawah. Tambahkan dulu di menu <strong>Data Sawah</strong> agar permintaan bisa diterbitkan.</p>
+            <p className="mt-4 rounded-lg bg-oranye-muda px-3 py-2 text-[15px]">Anda belum punya data sawah. Tambahkan dulu di menu <Link href="/sawah" className="font-semibold text-biru underline">Data Sawah</Link> agar permintaan bisa diterbitkan.</p>
           )}
+
           <div className="mt-4">
             <label htmlFor="location" className="label">Lokasi sawah</label>
             <input id="location" name="location" required maxLength={200} value={loc} onChange={(e) => setLoc(e.target.value)} className="input" />
             <span className="hint">Cukup patokan umum (mis. “sawah blok utara”). Hindari alamat rumah lengkap.</span>
           </div>
-          {sawahDipilih ? (
-            <p className="mt-4 rounded-lg bg-biru-muda px-3 py-2 text-[15px]" aria-live="polite">
-              Luas yang dikerjakan: <strong>seluruh {sawahDipilih.label} = {area.toLocaleString('id-ID')} m²</strong>
-              <span className="block text-sm">Bantuan selalu untuk seluruh bidang sawah. Luas ini dibandingkan dengan sawah tiap pembantu untuk menghitung tarif selisih.</span>
-            </p>
-          ) : null}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="date_start" className="label">Tanggal kegiatan</label>

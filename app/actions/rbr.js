@@ -29,7 +29,6 @@ export async function saveRequest(requestId, prev, fd) {
   const payload = {
     work_type_id: s(fd, 'work_type_id'),
     location: s(fd, 'location'),
-    field_id: s(fd, 'field_id'),
     date_start: s(fd, 'date_start'),
     work_time: s(fd, 'work_time'),
     return_agree: 'on',

@@ -213,22 +213,7 @@ export default async function DetailPermintaanPage({ params, searchParams }) {
                   <TarifEstimate sawahPemohon={sawahPemohon} sawahPembantu={fieldById(myApp.helper_field_id)} rate={rate} pemohon={pemohonName} pembantu="Anda" />
                 </>
               ) : null}
-              {myApp.status === 'pending' && !closed ? (
-                myApp.helper_field_id ? (
-                  <details className="mt-3">
-                    <summary className="min-h-11 cursor-pointer content-center font-semibold text-biru">Ganti sawah</summary>
-                    <ActionForm action={setHelperField.bind(null, id)} submitLabel="Simpan" submitIcon="check">
-                      <HelperFieldSelect fields={farmOf(me.id)} sawahPemohon={sawahPemohon} rate={rate} pemohon={pemohonName} defaultField={myApp.helper_field_id} />
-                    </ActionForm>
-                  </details>
-                ) : (
-                  <ActionForm action={setHelperField.bind(null, id)} submitLabel="Simpan" submitIcon="check">
-                    <p className="mt-2 rounded-lg bg-oranye-muda px-3 py-2 text-[15px]">Pilih sawah Anda agar pemohon bisa menerima Anda.</p>
-                    <HelperFieldSelect fields={farmOf(me.id)} sawahPemohon={sawahPemohon} rate={rate} pemohon={pemohonName} defaultField="" />
-                  </ActionForm>
-                )
-              ) : null}
-              {['open', 'selection'].includes(r.status) ? (
+                            {['open', 'selection'].includes(r.status) ? (
                 <ActionForm action={withdrawApplication.bind(null, id)} submitLabel="Batalkan pendaftaran" variant="danger-outline" confirm="Pendaftaran Anda akan dibatalkan dan nama Anda dihapus dari daftar calon peserta." confirmLabel="Ya, batalkan" />
               ) : null}
             </>

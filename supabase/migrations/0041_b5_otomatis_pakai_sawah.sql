@@ -1,0 +1,5 @@
+-- B5: satu warga satu sawah → sistem otomatis memakai sawah terverifikasi warga.
+-- Tidak ada lagi pemilihan bidang sawah saat membuat permintaan / mendaftar membantu.
+-- (Diterapkan langsung ke proyek Supabase; file ini untuk riwayat/redeploy.)
+-- Fungsi yang diubah: rbr_save_request (auto pilih sawah warga), rbr_apply (auto sawah terverifikasi).
+-- Lihat definisi terbaru lengkap di database; isi identik dengan yang diterapkan lewat Supabase.
