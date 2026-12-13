@@ -1,0 +1,2 @@
+-- B3: villages.debt_validity_days (default 120). rbr_set_debt_validity (setelan Admin),
+-- rbr_expire_debts (konversi utang lewat masa berlaku jadi ganti rugi; dipanggil di layout).

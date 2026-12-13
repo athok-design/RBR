@@ -7,7 +7,7 @@ export default async function AppLayout({ children }) {
   // Angka lonceng = notifikasi yang belum dibaca
   const supabase = await createClient();
   // Tandai permintaan yang jadwalnya terlewat sebelum terjadwal sebagai kedaluwarsa
-  await supabase.rpc('rbr_expire_overdue');
+  await Promise.all([supabase.rpc('rbr_expire_overdue'), supabase.rpc('rbr_expire_debts')]);
   const { count } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
   const todoCount = count || 0;
   return <AppShell profile={profile} todoCount={todoCount}>{children}</AppShell>;

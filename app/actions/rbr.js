@@ -354,6 +354,15 @@ export async function setAdjustment(obId, prev, fd) {
   return { ok: 'Tarif selisih ditetapkan dan tercatat di akun kedua warga.' };
 }
 
+export async function setDebtValidity(prev, fd) {
+  const days = Number(s(fd, 'days').replace(/[^0-9]/g, ''));
+  if (!days) return { error: 'Isi masa berlaku utang (hari).' };
+  const { error } = await rpc('rbr_set_debt_validity', { p_days: days });
+  if (error) return { error };
+  refresh('/rt/pekerjaan', '/rt');
+  return { ok: `Masa berlaku utang diatur ${days} hari.` };
+}
+
 // ---------------- Pendaftar ----------------
 export async function decideApplication(appId, requestId, prev, fd) {
   const accept = intent(fd) === 'terima';
