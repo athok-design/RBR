@@ -195,11 +195,12 @@ export async function reportAction(reportId, prev, fd) {
     p_report: reportId,
     p_action: action,
     p_note: note,
-    p_outcome: action === 'selesai' ? note : null,
+    p_outcome: s(fd, 'outcome') || null,
   });
   if (error) return { error };
   refresh(`/laporan/${reportId}`, '/rt/laporan');
-  return { ok: action === 'selesai' ? 'Laporan diselesaikan.' : 'Tindak lanjut dicatat. Status laporan: Diproses.' };
+  const msg = action === 'selesai' ? 'Laporan diselesaikan.' : action === 'teruskan_lurah' ? 'Laporan diteruskan ke Lurah.' : 'Tindak lanjut dicatat.';
+  return { ok: msg };
 }
 
 // ---------------- Profil & data warga ----------------
@@ -373,8 +374,9 @@ export async function decideApplication(appId, requestId, prev, fd) {
 }
 
 // ---------------- Akses penuh Admin (hapus permanen, selalu dikonfirmasi di layar) ----------------
-export async function adminDeleteRequest(requestId) {
-  const { error } = await rpc('rbr_admin_delete_request', { p_request: requestId });
+export async function adminDeleteRequest(requestId, prev, fd) {
+  const reason = fd && typeof fd.get === 'function' ? s(fd, 'reason') : '';
+  const { error } = await rpc('rbr_admin_delete_request', { p_request: requestId, p_reason: reason || null });
   if (error) return { error };
   refresh('/rt/kegiatan', '/rt');
   redirect('/rt/kegiatan?pesan=dihapus');
@@ -387,8 +389,9 @@ export async function adminCloseObligation(obId, prev, fd) {
   return { ok: 'Kewajiban ditandai lunas oleh Admin.' };
 }
 
-export async function adminDeleteObligation(obId) {
-  const { error } = await rpc('rbr_admin_delete_obligation', { p_ob: obId });
+export async function adminDeleteObligation(obId, prev, fd) {
+  const reason = fd && typeof fd.get === 'function' ? s(fd, 'reason') : '';
+  const { error } = await rpc('rbr_admin_delete_obligation', { p_ob: obId, p_reason: reason || null });
   if (error) return { error };
   refresh('/rt/kewajiban', '/rt');
   redirect('/rt/kewajiban?pesan=dihapus');

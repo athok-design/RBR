@@ -172,11 +172,22 @@ export default async function DetailLaporanPage({ params, searchParams }) {
           >
             <fieldset className="mt-3">
               <legend className="label">Status laporan</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2 sm:grid-cols-3">
                 <label className="choice"><input type="radio" name="action" value="catatan" defaultChecked required /> Diproses — catat tindak lanjut</label>
+                <label className="choice"><input type="radio" name="action" value="teruskan_lurah" required /> Diteruskan ke Lurah</label>
                 <label className="choice"><input type="radio" name="action" value="selesai" required /> Selesai — tulis hasilnya</label>
               </div>
             </fieldset>
+            <div className="mt-3">
+              <label htmlFor="outcome" className="label">Hasil penyelesaian (wajib bila memilih Selesai)</label>
+              <select id="outcome" name="outcome" defaultValue="" className="input">
+                <option value="">— pilih bila menyelesaikan —</option>
+                <option value="Dibayar">Dibayar</option>
+                <option value="Dimaafkan">Dimaafkan</option>
+                <option value="Dibalas di kegiatan lain">Dibalas di kegiatan lain</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
             <div className="mt-3">
               <label htmlFor="note" className="label">Catatan</label>
               <textarea id="note" name="note" required minLength={2} rows={3} maxLength={2000} className="input" placeholder="Contoh: Sudah menghubungi kedua pihak lewat WA." />

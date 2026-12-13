@@ -316,8 +316,11 @@ export default async function DetailPermintaanPage({ params, searchParams }) {
         <Card className="mt-6 border-2 border-merah/30">
           <h2 className="text-lg font-bold text-merah">Tindakan Admin</h2>
           <ActionForm action={adminDeleteRequest.bind(null, id)} submitLabel="Hapus permintaan ini" variant="danger"
-            confirm="Permintaan ini beserta kegiatan, pendaftar, peserta, utang balasan yang lahir darinya, dan laporan terkait akan dihapus permanen dan tidak dapat dikembalikan."
-            confirmLabel="Ya, hapus permanen" />
+            confirm="Permintaan ini beserta kegiatan, pendaftar, peserta, dan utang balasan yang lahir darinya akan dihapus permanen. Laporan terkait TIDAK dihapus — hanya kaitannya dilepas."
+            confirmLabel="Ya, hapus permanen">
+            <label htmlFor="del_req_reason" className="label mt-3">Alasan menghapus (wajib)</label>
+            <input id="del_req_reason" name="reason" required maxLength={300} className="input" />
+          </ActionForm>
         </Card>
       ) : null}
 

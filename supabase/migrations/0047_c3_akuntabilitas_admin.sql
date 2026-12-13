@@ -1,0 +1,2 @@
+-- C3: tabel admin_action_log (append-only) + alasan wajib untuk tandai lunas / hapus kewajiban / hapus permintaan.
+-- delete_request & delete_obligation kini MENGOSONGKAN kaitan laporan, bukan menghapus laporan (reports_target_check dilepas).

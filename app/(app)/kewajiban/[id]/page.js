@@ -272,15 +272,17 @@ export default async function DetailKewajibanPage({ params }) {
         <Card className="mt-6 border-2 border-merah/30">
           <h2 className="text-lg font-bold text-merah">Tindakan Admin</h2>
           {o.status !== 'fulfilled' ? (
-            <ActionForm action={adminCloseObligation.bind(null, id)} submitLabel="Tandai lunas" submitIcon="check" variant="secondary"
-              confirm="Kewajiban ini ditutup sebagai lunas oleh Admin, tanpa menunggu konfirmasi warga." confirmLabel="Ya, tandai lunas">
-              <label htmlFor="adm_note" className="label mt-3">Alasan (opsional)</label>
-              <input id="adm_note" name="note" maxLength={300} className="input" />
+            <ActionForm action={adminCloseObligation.bind(null, id)} submitLabel="Tandai lunas" submitIcon="check" variant="secondary">
+              <label htmlFor="adm_note" className="label mt-3">Alasan menandai lunas (wajib)</label>
+              <input id="adm_note" name="note" required maxLength={300} className="input" />
             </ActionForm>
           ) : null}
           <ActionForm action={adminDeleteObligation.bind(null, id)} submitLabel="Hapus kewajiban ini" variant="danger" className="[&>div]:mt-3"
-            confirm="Kewajiban ini beserta tarif selisih, ganti rugi, dan laporan terkait akan dihapus permanen dan tidak dapat dikembalikan."
-            confirmLabel="Ya, hapus permanen" />
+            confirm="Kewajiban ini beserta tarif selisih dan ganti rugi akan dihapus permanen. Laporan terkait TIDAK dihapus — hanya kaitannya dilepas."
+            confirmLabel="Ya, hapus permanen">
+            <label htmlFor="del_ob_reason" className="label mt-3">Alasan menghapus (wajib)</label>
+            <input id="del_ob_reason" name="reason" required maxLength={300} className="input" />
+          </ActionForm>
         </Card>
       ) : null}
 
