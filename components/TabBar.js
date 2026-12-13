@@ -30,7 +30,3 @@ export const WARGA_SAWAH_TABS = [
   { href: '/rt/sawah', label: 'Sawah', icon: 'sprout' },
 ];
 
-export const BIAYA_TABS = [
-  { href: '/rt/tarif', label: 'Tarif selisih', icon: 'swap' },
-  { href: '/rt/pekerjaan', label: 'Jenis pekerjaan', icon: 'shovel' },
-];

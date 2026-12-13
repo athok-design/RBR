@@ -18,6 +18,7 @@ export default function RequestForm({ action, initial, workTypes = [], fields = 
   const wt = workTypes.find((w) => w.id === wtId);
   const [loc, setLoc] = useState(r.location || '');
   const sawahDipilih = fields.find((x) => x.id === fieldId);
+  const verifiedFields = fields.filter((f) => f.status === 'terverifikasi');
   const area = sawahDipilih ? Number(sawahDipilih.area_value) * (sawahDipilih.area_unit === 'ha' ? 10000 : 1) : 0;
 
   // Ringkasan yang wajib ditinjau sebelum menerbitkan
@@ -72,7 +73,7 @@ export default function RequestForm({ action, initial, workTypes = [], fields = 
               Tenaga untuk <strong>{wt.name}</strong>: <strong>{wt.workers} orang</strong> <span className="text-sm">(ditetapkan Admin)</span>
             </p>
           ) : null}
-          {fields.length ? (
+          {verifiedFields.length ? (
             <div className="mt-4">
               <label htmlFor="field_id" className="label">Bidang sawah</label>
               <select
@@ -88,10 +89,12 @@ export default function RequestForm({ action, initial, workTypes = [], fields = 
                 className="input"
               >
                 <option value="" disabled>Pilih bidang sawah</option>
-                {fields.map((f) => <option key={f.id} value={f.id}>{f.label} · {Number(f.area_value).toLocaleString('id-ID')} {f.area_unit} · {f.rt_name}</option>)}
+                {verifiedFields.map((f) => <option key={f.id} value={f.id}>{f.label} · {Number(f.area_value).toLocaleString('id-ID')} {f.area_unit} · {f.rt_name}</option>)}
               </select>
               <span className="hint">Lokasi terisi otomatis. Luas bidang ini dibandingkan dengan sawah tiap pembantu untuk menghitung tarif selisih.</span>
             </div>
+          ) : fields.length ? (
+            <p className="mt-4 rounded-lg bg-oranye-muda px-3 py-2 text-[15px]">Sawah Anda <strong>belum diverifikasi Admin</strong>. Permintaan bisa diterbitkan setelah Admin memverifikasi data sawah Anda di menu <strong>Data Sawah</strong>.</p>
           ) : (
             <p className="mt-4 rounded-lg bg-oranye-muda px-3 py-2 text-[15px]">Anda belum punya data sawah. Tambahkan dulu di menu <strong>Data Sawah</strong> agar permintaan bisa diterbitkan.</p>
           )}

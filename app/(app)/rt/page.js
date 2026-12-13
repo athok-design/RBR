@@ -16,7 +16,7 @@ export default async function RingkasanRtPage() {
     supabase.from('reports').select(REPORT_SELECT).in('status', REPORT_OPEN).order('created_at', { ascending: false }),
     supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'warga').eq('status', 'pending'),
     supabase.rpc('rbr_dashboard'),
-    supabase.from('adjustment_rates').select('amount, unit').eq('is_active', true).maybeSingle(),
+    supabase.from('work_types').select('id, rate_amount').eq('is_active', true),
   ]);
   const baru = (reports.data || []).filter((r) => r.status === 'submitted').length;
   const perlu = review.data || [];
@@ -28,7 +28,9 @@ export default async function RingkasanRtPage() {
         <StatCard href="/rt/kegiatan" icon="calendar" label="Kegiatan terjadwal" value={perlu.length} hint="Sudah disepakati pemohon & peserta" />
         <StatCard href="/rt/laporan" icon="report" label="Laporan baru" value={baru} hint={`${reports.data?.length || 0} laporan sedang diproses`} />
         <StatCard href="/rt/warga" icon="users" label="Warga menunggu verifikasi" value={pending.count || 0} hint="Akun baru" />
-        <StatCard href="/rt/tarif" icon="swap" label="Tarif acuan" value={rate.data ? 'Aktif' : 'Belum'} hint={rate.data ? `Rp${Number(rate.data.amount).toLocaleString('id-ID')} per ${rate.data.unit}` : 'Tetapkan tarif dulu'} />
+        {(() => { const wt = rate.data || []; const tanpa = wt.filter((w) => w.rate_amount == null).length; return (
+          <StatCard href="/rt/pekerjaan" icon="swap" label="Biaya & Pekerjaan" value={wt.length} hint={tanpa ? `${tanpa} pekerjaan belum ada tarif selisih` : 'Jumlah orang, ganti rugi & tarif selisih'} />
+        ); })()}
       </div>
 
       <SectionTitle action={<Link href="/rt/kegiatan" className="font-semibold text-biru hover:underline">Semua kegiatan</Link>}>Kegiatan terjadwal</SectionTitle>

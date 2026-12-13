@@ -39,7 +39,7 @@ export default async function BerandaPage() {
       .select('id, consent, activity:activities!inner(id, status, scheduled_at, requester_confirmed_at, request:requests(title))')
       .eq('user_id', me.id)
       .eq('consent', 'pending')
-      .eq('activity.status', 'awaiting_participant_consent'),
+      .in('activity.status', ['awaiting_participant_consent', 'scheduled']),
     supabase
       .from('requests')
       .select('id, title, status, date_start, created_at, applications(status), activities(id, status, requester_confirmed_at, scheduled_at)')
@@ -86,6 +86,11 @@ export default async function BerandaPage() {
     if (o.status === 'awaiting_schedule' && o.recipient_id === me.id)
       todo.push({ href: '/permintaan/baru', icon: 'plus', text: `${o.obligor?.full_name} berutang balasan kepada Anda`, sub: 'Buat permintaan bantuan — ia otomatis ikut sebagai peserta' });
     if (perlu) todo.push({ href: `/kewajiban/${o.id}`, icon: 'handshake', text: `Kewajiban tukar jasa: ${o.work_summary}`, sub: o.scheduled_at ? formatDateTime(o.scheduled_at) : 'Menunggu' });
+  });
+
+  (myParticipations.data || []).forEach((pp) => {
+    const act = pp.activity;
+    if (act && pp.consent === 'pending') todo.push({ href: `/kegiatan/${act.id}`, icon: 'check', text: `Konfirmasi kehadiran: ${act.request?.title || 'kegiatan'}`, sub: 'Tekan “Bisa” atau “Tidak bisa” pada jadwal kegiatan' });
   });
 
   // ---------- Aktivitas terbaru (gabungan, urut terbaru) ----------
@@ -245,7 +250,7 @@ export default async function BerandaPage() {
         </div>
 
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FFF4E2] to-[#FDE7C9] p-5 shadow-sm sm:p-6">
-          <Image src="/img/gotong-royong.jpg" alt="" width={148} height={125} className="pointer-events-none absolute bottom-0 right-0 h-full w-[48%] object-cover object-left opacity-95 [mask-image:linear-gradient(to_right,transparent,black_35%)]" />
+          <Image src="/img/gotong-royong.jpg" alt="" width={148} height={125} className="pointer-events-none absolute bottom-0 right-0 w-[44%] max-h-full object-contain object-right-bottom opacity-95 sm:h-full sm:w-[48%] sm:object-cover sm:object-center [mask-image:linear-gradient(to_right,transparent,black_40%)]" />
           <div className="relative max-w-[60%]">
             <ColorIcon name="handshake" size={56} />
             <h2 className="mt-1 text-2xl font-extrabold leading-tight text-biru">Gotong Royong, Kunci Desa Maju</h2>

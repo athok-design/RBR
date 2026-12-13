@@ -15,7 +15,6 @@ import ActionForm from '@/components/ActionForm';
 import AlurProgress, { langkahPermintaan } from '@/components/AlurProgress';
 import HelperFieldSelect from '@/components/HelperFieldSelect';
 import TarifEstimate from '@/components/TarifEstimate';
-import { getActiveRate } from '@/lib/wilayah';
 import {
   applyRequest, withdrawApplication, adminDeleteRequest, confirmDone, balasanLeave, setHelperField, cancelRequest, deleteDraft, decideApplication,
 } from '@/app/actions/rbr';
@@ -31,7 +30,7 @@ export default async function DetailPermintaanPage({ params, searchParams }) {
   const { data: r } = await supabase
     .from('requests')
     .select(
-      `*, requester:profiles!requests_requester_id_fkey(full_name), rt:rt_units(name:label), wt:work_types(compensation),
+      `*, requester:profiles!requests_requester_id_fkey(full_name), rt:rt_units(name:label), wt:work_types(compensation, rate_amount, rate_unit),
        applications(id, applicant_id, status, note, helper_field_id, obligation_id, created_at, decided_at, decision_note, applicant:profiles!applications_applicant_id_fkey(full_name, rt:rt_units(name:label))),
        activities(id, status, scheduled_at, schedule_note, requester_confirmed_at, requester_done_at, participants(user_id, consent))`
     )
@@ -46,7 +45,7 @@ export default async function DetailPermintaanPage({ params, searchParams }) {
   const farmOf = (uid) => (farm || []).filter((f) => f.owner_id === uid);
   const fieldById = (fid) => (farm || []).find((f) => f.id === fid) || null;
   // Tarif selisih: sawah pemohon (dipilih di permintaan) vs sawah tiap pembantu
-  const rate = await getActiveRate(supabase);
+  const rate = r.wt?.rate_amount != null ? { amount: r.wt.rate_amount, unit: r.wt.rate_unit } : null;
   const sawahPemohon = fieldById(r.field_id);
   const pemohonName = r.requester?.full_name || 'Pemohon';
   const tarifOf = (uid, fid) => (

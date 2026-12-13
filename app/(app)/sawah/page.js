@@ -2,7 +2,8 @@ import { requireProfile } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { getWilayah } from '@/lib/wilayah';
 import { formatDateTime, formatM2 } from '@/lib/format';
-import { PageHeader, Card, EmptyState, Notice, ButtonLink } from '@/components/ui';
+import { PageHeader, Card, EmptyState, Notice, ButtonLink, StatusBadge } from '@/components/ui';
+import { FIELD_STATUS, statusOf } from '@/lib/labels';
 import { ColorIcon } from '@/components/Illustrations';
 import FieldForm from '@/components/FieldForm';
 import ActionForm from '@/components/ActionForm';
@@ -40,7 +41,7 @@ export default async function SawahPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Data sawah saya" subtitle={`Total ${formatM2(total)} · ${fields?.length || 0} bidang`} />
       <Notice className="mb-5">
-        Tambahkan semua bidang sawah Anda di sini. Saat membuat permintaan atau mendaftar membantu, Anda memilih salah satu bidang; luasnya dipakai untuk menghitung <strong>tarif selisih</strong>. Bantuan selalu untuk <strong>seluruh bidang sawah</strong>, tidak separuh.
+        Setiap warga memiliki <strong>satu data sawah</strong>. Sawah harus <strong>diverifikasi Admin</strong> sebelum bisa dipakai membuat permintaan atau mendaftar membantu. Luasnya dipakai untuk menghitung <strong>tarif selisih</strong>. Bantuan selalu untuk <strong>seluruh bidang sawah</strong>, tidak separuh.
       </Notice>
 
       {fields?.length ? (
@@ -51,7 +52,7 @@ export default async function SawahPage() {
                 <div className="flex gap-3">
                   <ColorIcon name="tractor" size={48} />
                   <div>
-                    <p className="text-lg font-bold text-biru">{f.label}</p>
+                    <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-biru">{f.label} <StatusBadge status={statusOf(FIELD_STATUS, f.status)} /></p>
                     <p className="text-[15px]">{Number(f.area_value).toLocaleString('id-ID')} {f.area_unit}{f.area_unit !== 'm²' ? <span className="text-[#59625A]"> = {formatM2(f.area_m2)}</span> : null}</p>
                     <p className="text-sm text-[#4A5568]">{f.rt?.hamlet?.name} · {f.rt?.name}{f.location_note ? ` · ${f.location_note}` : ''}</p>
                   </div>
@@ -88,10 +89,13 @@ export default async function SawahPage() {
         <EmptyState icon="sprout" title="Belum ada data sawah">Tambahkan bidang sawah yang Anda miliki atau kelola.</EmptyState>
       )}
 
-      <Card className="mt-5">
-        <h2 className="text-lg font-bold text-biru">Tambah bidang sawah</h2>
-        <FieldForm action={saveField.bind(null, null)} wilayah={wilayah} submitLabel="Tambah bidang sawah" />
-      </Card>
+      {fields?.length ? null : (
+        <Card className="mt-5">
+          <h2 className="text-lg font-bold text-biru">Tambah data sawah</h2>
+          <p className="mb-1 mt-1 text-[15px] text-[#4A5568]">Setiap warga mengisi satu data sawah. Setelah ditambahkan, data menunggu verifikasi Admin.</p>
+          <FieldForm action={saveField.bind(null, null)} wilayah={wilayah} submitLabel="Simpan data sawah" />
+        </Card>
+      )}
 
       <div className="mt-5">
         <ButtonLink href="/laporan/baru" variant="ghost" icon="report">Laporkan ketidaksesuaian data sawah/warga</ButtonLink>

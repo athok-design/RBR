@@ -3,7 +3,7 @@ import { PageHeader, Card } from '@/components/ui';
 import { ColorIcon } from '@/components/Illustrations';
 import RateInfo from '@/components/RateInfo';
 import { createClient } from '@/lib/supabase/server';
-import { getActiveRate } from '@/lib/wilayah';
+import { getWorkTypes } from '@/lib/warga';
 
 export const metadata = { title: 'Panduan' };
 
@@ -27,7 +27,7 @@ const ATURAN = [
 
 export default async function PanduanPage() {
   await requireProfile();
-  const rate = await getActiveRate(await createClient());
+  const rates = await getWorkTypes(await createClient()).catch(() => []);
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader title="Panduan Rakyat Bantu Rakyat" subtitle="Aturan dan informasi sistem tukar jasa pertanian antarwarga satu desa." />
@@ -44,7 +44,7 @@ export default async function PanduanPage() {
         ))}
       </ol>
 
-      <div className="mt-8"><RateInfo rate={rate} /></div>
+      <div className="mt-8"><RateInfo rates={rates} /></div>
 
       <h2 className="mb-3 mt-8 text-xl font-bold text-biru">Aturan penting</h2>
       <Card>

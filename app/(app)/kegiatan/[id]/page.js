@@ -66,6 +66,7 @@ export default async function KegiatanPage({ params, searchParams }) {
 
   const { data: events } = await supabase.from('audit_events').select(AUDIT_SELECT).eq('object_type', 'activity').eq('object_id', id).order('created_at');
   const allAgreed = a.participants.length > 0 && a.participants.every((p) => p.consent === 'agreed');
+  const adaPending = a.participants.some((p) => p.consent === 'pending');
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -136,6 +137,26 @@ export default async function KegiatanPage({ params, searchParams }) {
         <Card className="mt-4">
           <h2 className="text-xl font-bold">Anda terjadwal ikut membantu</h2>
           <p className="mt-1">Datang sesuai jadwal di atas. {isBalasan ? 'Anda ikut sebagai peserta balasan.' : ''}</p>
+          {mine.consent === 'pending' ? (
+            <div className="mt-3 rounded-2xl border-2 border-[#E8C860] bg-kuning p-4">
+              <p className="font-bold">Konfirmasi kehadiran Anda</p>
+              <p className="mt-1 text-[15px]">
+                {r.rescheduled
+                  ? 'Tanggal/jam kegiatan ini pernah diganti. Pastikan Anda masih bisa hadir pada jadwal di atas, lalu konfirmasi.'
+                  : 'Anda otomatis masuk sebagai peserta balasan. Konfirmasi dulu apakah Anda bisa hadir pada jadwal di atas.'}
+              </p>
+              <ActionForm
+                action={participantConsent.bind(null, id)}
+                submitLabel="Bisa, saya hadir"
+                submitIcon="check"
+                submitName="intent"
+                submitValue="setuju"
+                className="mt-3 [&>div]:mt-0"
+              />
+            </div>
+          ) : (
+            <p className="mt-2 font-semibold text-ok-tua">&#10003; Kehadiran Anda sudah dikonfirmasi.</p>
+          )}
           <details className="mt-3">
             <summary className="min-h-11 cursor-pointer content-center font-semibold text-merah">Tidak bisa hadir?</summary>
             <ActionForm
@@ -162,7 +183,9 @@ export default async function KegiatanPage({ params, searchParams }) {
         <Card className="mt-4">
           <h2 className="text-xl font-bold">Konfirmasi pekerjaan sudah dilakukan</h2>
           <p className="mt-1 text-[15px] text-[#3D453D]">Tekan tombol di bawah bila warga yang membantu sudah menyelesaikan pekerjaannya di sawah Anda.</p>
-          {dateReached ? (
+          {adaPending ? (
+            <Notice tone="yellow" icon="alert" className="mt-2">Masih ada peserta balasan yang belum mengonfirmasi kehadiran. Minta mereka menekan &ldquo;Bisa, saya hadir&rdquo; dulu — setelah itu Anda bisa mengonfirmasi pelaksanaan.</Notice>
+          ) : dateReached ? (
             <ActionForm
               action={confirmDone.bind(null, id)}
               submitLabel="Konfirmasi: pekerjaan sudah dilakukan"

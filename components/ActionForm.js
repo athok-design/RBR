@@ -5,12 +5,13 @@ import Icon from './Icon';
 
 /**
  * Formulir yang memanggil Server Action.
+ * - Tombol Simpan: SEKALI TEKAN langsung tersimpan (tanpa langkah "Tinjau").
+ *   Langkah peninjauan HANYA untuk aksi merusak/berisiko (variant danger / danger-outline),
+ *   misalnya hapus permanen, batalkan, atau keluar yang kena ganti rugi.
  * - Isian TIDAK hilang saat validasi gagal (form tidak di-reset otomatis).
  * - Pesan error/berhasil tampil di atas tombol dan dibacakan pembaca layar.
- * - Setelah berhasil: di dalam <details> → panel ditutup otomatis; di luar <details> →
- *   tombol & isian disembunyikan (tinggal pesan berhasil), kecuali formulir resetOnSuccess.
- * - `confirm`: tampilkan ringkasan & akibat sebelum benar-benar dikirim.
- *   Bisa berupa teks/elemen, atau fungsi (FormData) => elemen ringkasan.
+ * - Setelah berhasil: di dalam <details> → panel segera ditutup; di luar <details> →
+ *   tombol & isian langsung disembunyikan (tinggal pesan berhasil), kecuali formulir resetOnSuccess.
  */
 export default function ActionForm({
   action,
@@ -33,6 +34,10 @@ export default function ActionForm({
   const [done, setDone] = useState(false);
   const formRef = useRef(null);
 
+  // Peninjauan hanya untuk aksi merusak/berisiko. Tombol Simpan biasa langsung jalan.
+  const berisiko = variant === 'danger' || variant === 'danger-outline';
+  const perluTinjau = berisiko && !!confirm;
+
   function send(fd) {
     startTransition(() => formAction(fd));
   }
@@ -40,16 +45,15 @@ export default function ActionForm({
   useEffect(() => {
     if (!state?.ok) return;
     if (resetOnSuccess) formRef.current?.reset();
-    // Formulir ubah yang ada di dalam panel lipat (<details>) otomatis tertutup
-    // setelah berhasil disimpan, supaya tombol Simpan tidak terus tampil.
     const panel = formRef.current?.closest('details');
     if (!panel) {
-      // Aksi sekali-jalan (Terima, Setujui, Konfirmasi, Simpan, dll.): sembunyikan tombolnya.
-      // Formulir "tambah lagi" (resetOnSuccess) tetap tampil.
+      // Aksi sekali-jalan (Terima, Setujui, Konfirmasi, Simpan, dll.): sembunyikan isian & tombol segera.
+      // Formulir "tambah lagi" (resetOnSuccess) tetap tampil dengan isian kosong.
       if (!resetOnSuccess) setDone(true);
       return;
     }
-    const t = setTimeout(() => { panel.open = false; }, 1200);
+    // Formulir di dalam panel lipat (<details>): tutup panelnya cepat agar isian langsung hilang.
+    const t = setTimeout(() => { panel.open = false; }, 500);
     return () => clearTimeout(t);
   }, [state, resetOnSuccess]);
 
@@ -58,10 +62,11 @@ export default function ActionForm({
     const submitter = e.nativeEvent.submitter;
     const fd = new FormData(e.currentTarget, submitter);
     if (!submitter?.formNoValidate && !e.currentTarget.reportValidity()) return;
-    // confirm boleh berupa fungsi; jika mengembalikan null, langsung kirim
-    const content = typeof confirm === 'function' ? confirm(fd) : confirm;
-    if (content) setPendingData({ fd, content, label: submitter?.dataset?.confirmLabel });
-    else send(fd);
+    if (perluTinjau) {
+      const content = typeof confirm === 'function' ? confirm(fd) : confirm;
+      if (content) { setPendingData({ fd, content, label: submitter?.dataset?.confirmLabel }); return; }
+    }
+    send(fd);
   }
 
   const btn = {
@@ -91,7 +96,7 @@ export default function ActionForm({
       {pendingData ? (
         <div className="mt-4 rounded-2xl border-2 border-[#E8C860] bg-kuning p-4" role="dialog" aria-label="Tinjau sebelum menyimpan">
           <p className="mb-2 flex items-center gap-2 font-bold">
-            <Icon name="eye" /> Tinjau sebelum menyimpan
+            <Icon name="eye" /> Tinjau sebelum melanjutkan
           </p>
           <div className="text-[15px] leading-relaxed">{pendingData.content}</div>
           <div className="mt-4 flex flex-wrap gap-2">

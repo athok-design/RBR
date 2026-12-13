@@ -262,7 +262,10 @@ export async function saveWorkType(id, active, prev, fd) {
   if (raw && !(Number.isInteger(workers) && workers >= 1 && workers <= 50)) return { error: 'Jumlah orang harus angka 1–50.' };
   const rawC = s(fd, 'compensation').replace(/[^0-9]/g, '');
   const compensation = rawC ? Number(rawC) : null;
-  const { error } = await rpc('rbr_save_work_type', { p_id: id, p_name: name, p_active: active, p_workers: workers, p_compensation: compensation });
+  const rawR = s(fd, 'rate_amount').replace(/[^0-9]/g, '');
+  const rateAmount = rawR ? Number(rawR) : null;
+  const rateUnit = s(fd, 'rate_unit') || null;
+  const { error } = await rpc('rbr_save_work_type', { p_id: id, p_name: name, p_active: active, p_workers: workers, p_compensation: compensation, p_rate_amount: rateAmount, p_rate_unit: rateUnit });
   if (error) return { error };
   refresh('/rt/pekerjaan', '/permintaan/baru', '/cari-bantuan');
   return { ok: id ? (active ? 'Jenis pekerjaan disimpan.' : 'Jenis pekerjaan dinonaktifkan.') : `“${name}” ditambahkan dan langsung tampil di formulir warga.` };

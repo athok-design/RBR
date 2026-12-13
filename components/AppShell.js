@@ -22,7 +22,7 @@ const NAV = {
     { href: '/rt', label: 'Ringkasan', icon: 'home' },
     { href: '/rt/kegiatan', label: 'Tukar Jasa', icon: 'handshake', match: ['/rt/kegiatan', '/rt/kewajiban'] },
     { href: '/rt/warga', label: 'Warga & Sawah', icon: 'users', match: ['/rt/warga', '/rt/sawah'] },
-    { href: '/rt/tarif', label: 'Biaya & Pekerjaan', icon: 'swap', match: ['/rt/tarif', '/rt/pekerjaan'] },
+    { href: '/rt/pekerjaan', label: 'Biaya & Pekerjaan', icon: 'swap', match: ['/rt/pekerjaan', '/rt/tarif'] },
     { href: '/rt/wilayah', label: 'Wilayah', icon: 'map' },
     { href: '/rt/laporan', label: 'Laporan', icon: 'report' },
   ],
@@ -57,7 +57,7 @@ const MOBILE = {
     { href: '/rt', label: 'Ringkasan', icon: 'home' },
     { href: '/rt/kegiatan', label: 'Tukar Jasa', icon: 'handshake', match: ['/rt/kegiatan', '/rt/kewajiban'] },
     { href: '/rt/warga', label: 'Warga', icon: 'users', match: ['/rt/warga', '/rt/sawah'] },
-    { href: '/rt/tarif', label: 'Biaya', icon: 'swap', match: ['/rt/tarif', '/rt/pekerjaan'] },
+    { href: '/rt/pekerjaan', label: 'Biaya', icon: 'swap', match: ['/rt/pekerjaan', '/rt/tarif'] },
     { href: '/rt/laporan', label: 'Laporan', icon: 'report' },
   ],
 };
