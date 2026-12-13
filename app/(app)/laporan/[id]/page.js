@@ -8,7 +8,7 @@ import { REPORT_CATEGORY, REPORT_STATUS, REPORT_DONE, MEDIATION_TYPE, OBLIGATION
 import { PageHeader, Card, StatusBadge, InfoRow, Notice, Timeline, SectionTitle } from '@/components/ui';
 import ActionForm from '@/components/ActionForm';
 import Icon from '@/components/Icon';
-import { commentReport, addEvidence, reportAction, adminDeleteReport } from '@/app/actions/rbr';
+import { commentReport, addEvidence, reportAction, adminDeleteReport, resolveDispute } from '@/app/actions/rbr';
 
 export const metadata = { title: 'Detail laporan' };
 
@@ -159,7 +159,33 @@ export default async function DetailLaporanPage({ params, searchParams }) {
         )}
       </Card>
 
-      {canRtAct ? (
+      {canRtAct && rp.category === 'sengketa_kehadiran' ? (
+        <Card className="mt-4 border-2 border-biru/30">
+          <h2 className="text-xl font-bold">Putuskan sanggahan kehadiran</h2>
+          <p className="mt-1 text-[15px] text-[#3D453D]">Tinjau uraian dan bukti pelapor serta tanggapan pemohon. Keputusan dijalankan sekaligus: bila peserta benar, kehadirannya dipulihkan, ganti rugi dibatalkan, dan kewajiban balasan dicatat; bila pemohon benar, status tidak hadir tetap berlaku.</p>
+          <ActionForm
+            action={resolveDispute.bind(null, id)}
+            submitLabel="Simpan keputusan"
+            submitIcon="check"
+            confirm="Keputusan akan dijalankan sekaligus (mengubah kehadiran, ganti rugi, dan kewajiban terkait) dan tidak bisa dibatalkan dari aplikasi."
+            confirmLabel="Ya, putuskan"
+          >
+            <fieldset className="mt-3">
+              <legend className="label">Keputusan</legend>
+              <div className="grid gap-2">
+                <label className="choice"><input type="radio" name="keputusan" value="peserta" required /> Peserta benar &mdash; dinyatakan hadir</label>
+                <label className="choice"><input type="radio" name="keputusan" value="pemohon" required /> Pemohon benar &mdash; peserta memang tidak hadir</label>
+              </div>
+            </fieldset>
+            <div className="mt-3">
+              <label htmlFor="reason" className="label">Alasan keputusan (wajib)</label>
+              <textarea id="reason" name="reason" required minLength={2} rows={3} maxLength={2000} className="input" placeholder="Contoh: Bukti foto dan keterangan dua peserta lain menegaskan yang bersangkutan hadir." />
+            </div>
+          </ActionForm>
+        </Card>
+      ) : null}
+
+      {canRtAct && rp.category !== 'sengketa_kehadiran' ? (
         <Card className="mt-4 border-2 border-biru/30">
           <h2 className="text-xl font-bold">Tindak lanjut Admin</h2>
           <ActionForm

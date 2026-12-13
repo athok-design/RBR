@@ -24,6 +24,11 @@ export default async function WargaRtPage() {
     ? await supabase.from('farm_fields').select('owner_id, area_m2, status').eq('is_active', true).in('owner_id', list.map((w) => w.id))
     : { data: [] };
   const farmOf = (uid) => (farm || []).filter((f) => f.owner_id === uid);
+  const { data: marks } = list.length
+    ? await supabase.from('attendance_marks').select('user_id, present, status').in('user_id', list.map((w) => w.id))
+    : { data: [] };
+  const absOf = (uid) => (marks || []).filter((m) => m.user_id === uid && !m.present && m.status !== 'overturned').length;
+  const wonOf = (uid) => (marks || []).filter((m) => m.user_id === uid && m.status === 'overturned').length;
   const menunggu = list.filter((w) => w.status === 'pending').length;
   const wilayah = await getWilayah(supabase);
 
@@ -52,6 +57,9 @@ export default async function WargaRtPage() {
                     <p className="text-sm">
                       Sawah: {f.length ? `${f.length} bidang · ${formatM2(f.reduce((n, x) => n + Number(x.area_m2), 0))}` : 'belum diisi'}
                     </p>
+                    {absOf(w.id) || wonOf(w.id) ? (
+                      <p className="text-sm">Catatan kehadiran: ditandai tidak hadir {absOf(w.id)}&times;{wonOf(w.id) ? `, sanggahan diterima ${wonOf(w.id)}\u00d7` : ''}</p>
+                    ) : null}
                     {w.phone ? <div className="mt-2"><WaButton phone={w.phone} name={w.full_name} small text={`Halo ${w.full_name}, saya Admin aplikasi Rakyat Bantu Rakyat ${me.village_name}.`} /></div> : null}
                   </div>
                 </div>

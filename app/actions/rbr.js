@@ -203,6 +203,26 @@ export async function reportAction(reportId, prev, fd) {
   return { ok: msg };
 }
 
+// ---------------- Sanggahan kehadiran (A5/A6) ----------------
+export async function disputeAttendance(activityId, prev, fd) {
+  const supabase = await createClient();
+  const reason = s(fd, 'reason');
+  if (reason.length < 10) return { error: 'Tuliskan alasan sanggahan, minimal 10 karakter.' };
+  const { data: reportId, error } = await supabase.rpc('rbr_dispute_attendance', { p_activity: activityId, p_reason: reason });
+  if (error) return { error: pesanError(error) };
+  const upErr = await uploadEvidence(supabase, reportId, fd.get('evidence'));
+  refresh(`/kegiatan/${activityId}`, '/laporan');
+  return { ok: upErr ? 'Sanggahan terkirim. Bukti gagal diunggah \u2014 bisa ditambah dari halaman laporan.' : 'Sanggahan terkirim. Admin akan meninjau.' };
+}
+
+export async function resolveDispute(reportId, prev, fd) {
+  const pesertaBenar = s(fd, 'keputusan') === 'peserta';
+  const { error } = await rpc('rbr_resolve_dispute', { p_report: reportId, p_peserta_benar: pesertaBenar, p_reason: s(fd, 'reason') });
+  if (error) return { error };
+  refresh(`/laporan/${reportId}`, '/rt/laporan');
+  return { ok: 'Keputusan sanggahan tercatat.' };
+}
+
 // ---------------- Profil & data warga ----------------
 export async function updateProfile(prev, fd) {
   const full_name = s(fd, 'full_name');

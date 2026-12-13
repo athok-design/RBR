@@ -8,7 +8,7 @@ import { ACTIVITY_STATUS, CONSENT_STATUS, OBLIGATION_STATUS, statusOf } from '@/
 import { PageHeader, Card, StatusBadge, InfoRow, Notice, Timeline, SectionTitle, ButtonLink } from '@/components/ui';
 import ActionForm from '@/components/ActionForm';
 import WaButton from '@/components/WaButton';
-import { participantConsent, confirmDone, adminDeleteRequest } from '@/app/actions/rbr';
+import { participantConsent, confirmDone, adminDeleteRequest, disputeAttendance } from '@/app/actions/rbr';
 
 export const metadata = { title: 'Kegiatan' };
 
@@ -36,7 +36,8 @@ export default async function KegiatanPage({ params, searchParams }) {
       `*, request:requests(id, title, work_type, capacity, rescheduled, wt:work_types(compensation), applications(applicant_id, obligation_id), location, land_area, land_unit, land_checked_area, requester_id, rt_id, sawah:farm_fields!requests_field_id_fkey(label, area_m2),
          requester:profiles!requests_requester_id_fkey(full_name), rt:rt_units(name:label)),
        participants(id, user_id, consent, consent_note, responded_at, user:profiles!participants_user_id_fkey(full_name)),
-       obligations(id, status, recipient:profiles!obligations_recipient_id_fkey(full_name))`
+       obligations(id, status, recipient:profiles!obligations_recipient_id_fkey(full_name)),
+       attendance_marks(user_id, present, status, marked_at, dispute_report_id)`
     )
     .eq('id', id)
     .maybeSingle();
@@ -67,6 +68,8 @@ export default async function KegiatanPage({ params, searchParams }) {
   const { data: events } = await supabase.from('audit_events').select(AUDIT_SELECT).eq('object_type', 'activity').eq('object_id', id).order('created_at');
   const allAgreed = a.participants.length > 0 && a.participants.every((p) => p.consent === 'agreed');
   const adaPending = a.participants.some((p) => p.consent === 'pending');
+  const myMark = (a.attendance_marks || []).find((m) => m.user_id === me.id);
+  const disputeOpen = !!myMark && !myMark.present && myMark.status === 'final' && (Date.now() - new Date(myMark.marked_at).getTime()) < 3 * 86400 * 1000;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -201,6 +204,38 @@ export default async function KegiatanPage({ params, searchParams }) {
             </ActionForm>
           ) : (
             <p className="mt-1 text-[#3D453D]">Konfirmasi dapat diberikan pada atau setelah tanggal kegiatan.</p>
+          )}
+        </Card>
+      ) : null}
+
+      {mine && a.requester_done_at && myMark ? (
+        <Card className="mt-4">
+          <h2 className="text-xl font-bold">Kehadiran Anda</h2>
+          {myMark.present ? (
+            <p className="mt-1 font-semibold text-ok-tua">&#10003; Anda tercatat hadir di kegiatan ini.</p>
+          ) : myMark.status === 'disputed' ? (
+            <Notice tone="yellow" icon="alert" className="mt-2" title="Sanggahan sedang ditinjau">Sanggahan kehadiran Anda sudah dikirim dan menunggu keputusan Admin. Selama ditinjau, ganti rugi/selisih terkait ditahan dulu.</Notice>
+          ) : myMark.status === 'overturned' ? (
+            <p className="mt-1 font-semibold text-ok-tua">&#10003; Sanggahan diterima Admin &mdash; Anda dinyatakan hadir.</p>
+          ) : (
+            <>
+              <Notice tone="red" icon="alert" className="mt-2" title="Anda ditandai tidak hadir">
+                Pemohon menandai Anda tidak hadir pada kegiatan ini.{isBalasan ? ` Karena Anda peserta balasan, Anda dikenai ganti rugi ${formatRupiah(gantiRugi)}.` : ''} Jika Anda merasa benar-benar hadir, Anda bisa menyanggah dalam 3 hari sejak ditandai.
+              </Notice>
+              {disputeOpen ? (
+                <details className="mt-3">
+                  <summary className="min-h-11 cursor-pointer content-center font-semibold text-biru">Sanggah: saya sebenarnya hadir</summary>
+                  <ActionForm action={disputeAttendance.bind(null, id)} submitLabel="Kirim sanggahan" submitIcon="report">
+                    <label htmlFor="reason" className="label mt-3">Alasan sanggahan (wajib)</label>
+                    <textarea id="reason" name="reason" required minLength={10} maxLength={500} rows={3} className="input" placeholder="Ceritakan secara faktual bahwa Anda hadir dan mengerjakan." />
+                    <label htmlFor="evidence" className="label mt-3">Bukti foto/PDF (opsional)</label>
+                    <input id="evidence" name="evidence" type="file" accept="image/*,application/pdf" className="input" />
+                  </ActionForm>
+                </details>
+              ) : (
+                <p className="mt-2 text-sm text-[#59625A]">Batas 3 hari untuk menyanggah sudah lewat.</p>
+              )}
+            </>
           )}
         </Card>
       ) : null}
