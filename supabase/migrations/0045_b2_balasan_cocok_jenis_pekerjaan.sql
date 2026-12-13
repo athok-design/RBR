@@ -1,0 +1,3 @@
+-- B1+B2: peserta balasan otomatis dari utang tertua (sudah), tak bisa ditolak (sudah),
+-- dicocokkan hanya dengan permintaan jenis pekerjaan SAMA; suspended tetap bisa jadi peserta balasan.
+-- Fungsi: rbr_private.link_returns.

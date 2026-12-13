@@ -157,13 +157,7 @@ export default async function DetailPermintaanPage({ params, searchParams }) {
             <div className="mt-4 border-t border-garis pt-4">
               <p className="font-semibold">Pekerjaan sudah selesai dikerjakan?</p>
               {isoToWibDate(act.scheduled_at) <= todayWib() ? (
-                <ActionForm
-                  action={confirmDone.bind(null, act.id)}
-                  submitLabel="Konfirmasi: pekerjaan sudah dilakukan"
-                  submitIcon="check"
-                  confirm={`Anda menyatakan pekerjaan sudah dilakukan oleh ${(act.participants || []).length} peserta. Kegiatan menjadi selesai dan kewajiban balasan Anda kepada setiap peserta dicatat.`}
-                  confirmLabel="Ya, sudah terlaksana"
-                />
+                <ButtonLink href={`/kegiatan/${act.id}`} icon="check">Konfirmasi kehadiran peserta & selesaikan</ButtonLink>
               ) : (
                 <p className="mt-1 text-[15px] text-[#59625A]">Tombol konfirmasi muncul mulai tanggal kegiatan, {formatDateTime(act.scheduled_at)}.</p>
               )}

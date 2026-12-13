@@ -91,10 +91,11 @@ export async function participantConsent(activityId, prev, fd) {
 }
 
 export async function confirmDone(activityId, prev, fd) {
-  const { error } = await rpc('rbr_confirm_done', { p_activity: activityId, p_note: s(fd, 'note') });
+  const present = fd.getAll('present').map(String);
+  const { error } = await rpc('rbr_confirm_done', { p_activity: activityId, p_present: present, p_note: s(fd, 'note') });
   if (error) return { error };
   refresh(`/kegiatan/${activityId}`, '/kewajiban', '/rt/kegiatan');
-  return { ok: 'Konfirmasi pelaksanaan tercatat.' };
+  return { ok: 'Kehadiran peserta dicatat dan kegiatan diselesaikan.' };
 }
 
 // ---------------- Kewajiban & ganti rugi ----------------

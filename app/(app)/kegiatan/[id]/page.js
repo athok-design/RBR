@@ -186,13 +186,16 @@ export default async function KegiatanPage({ params, searchParams }) {
           {adaPending ? (
             <Notice tone="yellow" icon="alert" className="mt-2">Masih ada peserta balasan yang belum mengonfirmasi kehadiran. Minta mereka menekan &ldquo;Bisa, saya hadir&rdquo; dulu — setelah itu Anda bisa mengonfirmasi pelaksanaan.</Notice>
           ) : dateReached ? (
-            <ActionForm
-              action={confirmDone.bind(null, id)}
-              submitLabel="Konfirmasi: pekerjaan sudah dilakukan"
-              submitIcon="check"
-              confirm={`Anda menyatakan kegiatan “${r.title}” sudah dilakukan oleh ${a.participants.filter((p) => p.consent === 'agreed').length} peserta. Kegiatan menjadi selesai dan kewajiban balasan Anda kepada setiap peserta dicatat.`}
-              confirmLabel="Ya, sudah terlaksana"
-            >
+            <ActionForm action={confirmDone.bind(null, id)} submitLabel="Selesaikan & catat kehadiran" submitIcon="check">
+              <p className="mt-2 text-[15px]">Centang peserta yang <strong>hadir</strong> mengerjakan. Yang tidak dicentang ditandai <strong>tidak hadir</strong> (mangkir): tidak menimbulkan utang balasan, dan peserta balasan yang tidak hadir dikenai ganti rugi.</p>
+              <ul className="mt-2 divide-y divide-garis rounded-xl border border-garis">
+                {a.participants.filter((p) => p.consent === 'agreed').map((p) => (
+                  <li key={p.id} className="flex items-center gap-3 p-3">
+                    <input type="checkbox" name="present" value={p.user_id} defaultChecked id={`pr-${p.id}`} className="size-5 accent-oranye" />
+                    <label htmlFor={`pr-${p.id}`} className="flex-1 font-medium">{p.user?.full_name}{balasanIds.includes(p.user_id) ? <span className="ml-1 text-sm font-normal text-oranye">(peserta balasan)</span> : null}</label>
+                  </li>
+                ))}
+              </ul>
               <label htmlFor="note" className="label mt-3">Catatan (opsional)</label>
               <input id="note" name="note" maxLength={300} className="input" />
             </ActionForm>

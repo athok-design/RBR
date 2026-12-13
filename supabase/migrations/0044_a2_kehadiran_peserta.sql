@@ -1,0 +1,3 @@
+-- A2: centang kehadiran per peserta saat konfirmasi pelaksanaan.
+-- Tabel attendance_marks (hadir/mangkir per peserta) + RLS; rbr_confirm_done(uuid, uuid[], text).
+-- Hanya peserta hadir menimbulkan utang; peserta balasan tidak hadir kena ganti rugi.
