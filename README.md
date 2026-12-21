@@ -1,71 +1,74 @@
 # Rakyat Bantu Rakyat (RBR)
 
-Sistem informasi tukar jasa pertanian antarwarga dalam satu desa — Proyek UAS.
-Next.js (App Router) · Supabase Auth · PostgreSQL + RLS · Supabase Storage · Tailwind CSS v4.
+Aplikasi web untuk tukar jasa pertanian antarwarga di satu desa. Idenya sederhana: kalau saya dibantu tandur atau panen oleh tetangga, nanti saya gantian membantu di sawah mereka. Selama ini kesepakatan seperti itu cuma diingat-ingat, jadi sering lupa siapa yang masih punya utang tenaga. Lewat aplikasi ini semuanya tercatat.
 
-## Menjalankan di komputer
+Proyek ini saya buat untuk tugas UAS mata kuliah Pemrograman Berorientasi Objek (PBO).
+
+- Nama: Muhamad Atho'urrohman Annawas
+- NIM: 251101031
+- Kelas: TI3A
+- Dosen: Dwi Purbo Yuwono, S.Kom., M.Kom.
+- Lokasi uji coba: RT 012 RW 003, Desa Sumberagung
+
+Aplikasi bisa dibuka di **https://rbr.unugiri.workers.dev/**
+
+## Teknologi
+
+- Next.js 15 (App Router) dan React 19
+- Supabase untuk login, database PostgreSQL, dan penyimpanan file bukti
+- Tailwind CSS 4
+- Di-hosting di Cloudflare Workers
+
+## Pengguna
+
+Ada dua jenis pengguna.
+
+**Warga** mendaftar sendiri dengan nama dan NIK, lalu masuk pakai username dan kata sandi. Akun baru bisa dipakai setelah diverifikasi Admin. Kalau lupa kata sandi, minta Admin membuatkan yang baru, nanti saat masuk warga diminta menggantinya.
+
+**Admin** (cukup satu orang, misalnya pengurus RT) masuk pakai email. Admin yang memverifikasi warga dan sawah, mengatur jenis pekerjaan beserta tarifnya, dan menangani laporan.
+
+## Cara kerjanya
+
+1. Warga mencatat sawahnya (luas dalam m² atau ha). Admin mengecek luasnya dulu sebelum sawah bisa dipakai. Satu warga satu sawah.
+2. Warga yang butuh tenaga membuat permintaan: pilih jenis pekerjaan, tanggal, dan jam. Jumlah orang yang dibutuhkan sudah diatur Admin, misalnya Tandur 7 orang, Panen 8, Matun 10, Daud 4.
+3. Warga lain mendaftar untuk membantu. Pemohon memilih siapa yang diterima. Begitu jumlahnya pas, kegiatan langsung terjadwal.
+4. Setelah pekerjaan selesai, pemohon menandai siapa saja yang hadir. Dari situ tercatat bahwa pemohon punya utang balasan ke tiap orang yang membantu.
+5. Nanti waktu si pembantu gantian butuh tenaga, orang yang masih berutang kepadanya otomatis ikut jadi peserta. Mereka harus konfirmasi hadir paling lambat H-2.
+6. Karena luas sawah tiap orang beda, ada uang selisih. Yang sawahnya lebih luas membayar ke yang lebih sempit, sesuai tarif per m² dari Admin. Selisih ini dihitung sekali saja, waktu balasannya lunas.
+7. Kalau tidak bisa membalas atau tidak datang, ada ganti rugi yang nominalnya juga ditentukan Admin. Utang balasan yang lewat 120 hari otomatis berubah jadi ganti rugi.
+8. Kalau ada masalah (luas sawah tidak sesuai, ada yang tidak mau membalas, dan lain-lain), warga bisa membuat laporan. Peserta yang merasa hadir tapi ditandai tidak hadir juga bisa menyanggah dalam 3 hari. Masalah yang tidak selesai di aplikasi diteruskan ke Lurah untuk diselesaikan secara kekeluargaan.
+
+Aplikasi ini tidak memproses pembayaran. Uang tetap diserahkan langsung, aplikasi hanya mencatat dan penerima menekan tombol konfirmasi kalau uangnya sudah diterima.
+
+## Menjalankan di komputer sendiri
+
+Butuh Node.js versi 18 ke atas.
 
 ```bash
-cd "~/KULIAH S3/PBO/rakyat-bantu-rakyat"
+git clone https://github.com/athok-design/RBR.git
+cd RBR
 npm install
-npm run dev        # buka http://localhost:3000
-npm run build      # cek sebelum deploy: harus selesai tanpa error
+npm run dev
 ```
 
-Koneksi ke proyek Supabase `rakyat-bantu-rakyat` sudah diatur di `lib/config.js` (publishable key, aman untuk browser). Untuk proyek lain, salin `.env.example` menjadi `.env.local` lalu isi. Tidak ada `service_role` key di aplikasi.
+Lalu buka http://localhost:3000.
 
-## Peran & akun
+Alamat dan key Supabase ada di `lib/config.js`. Key itu jenis publishable yang memang boleh terlihat di browser, karena data sudah dijaga dengan Row Level Security di database. Kalau mau pakai proyek Supabase sendiri, salin `.env.example` jadi `.env.local`, isi alamat dan key-nya, lalu jalankan file SQL di folder `supabase/migrations` secara berurutan.
 
-| Peran | Masuk dengan | Keterangan |
-|---|---|---|
-| Admin | email + kata sandi | Satu akun Admin. Ganti kata sandi di **Profil saya → Ganti kata sandi**. Lupa sandi: tautan dikirim ke email Admin. |
-| Warga | username + kata sandi | Daftar sendiri (nama + NIK 16 digit), diverifikasi Admin. Lupa sandi: Admin membuatkan sandi baru (menu **Warga → Atur akun**). |
-
-Kata sandi tidak ditulis di dokumen ini.
-
-## Alur utama
-
-1. **Data sawah** — warga menambah bidang sawah (luas m² atau ha). Admin bisa mengoreksi dengan tombol **Ubah luas**.
-2. **Permintaan** — pemohon memilih jenis pekerjaan, bidang sawah, dan tanggal. Jumlah orang ditetapkan Admin per jenis pekerjaan (menu Biaya & Pekerjaan) dan peserta harus tepat sejumlah itu. Permintaan selalu **terbuka** untuk warga satu desa.
-3. **Daftar membantu** — pembantu memilih sawahnya sendiri (yang nanti dibantu balik). Perkiraan tarif selisih langsung tampil.
-4. **Terima peserta** — pemohon menekan **Terima** pada pendaftar (sampai kuota penuh). Begitu jumlah peserta pas, kegiatan **otomatis terjadwal** pada tanggal & jam permintaan. Peserta yang tidak bisa hadir menekan **Tidak bisa hadir**, lalu pemohon menerima pendaftar lain sebagai pengganti.
-5. **Selesai** — pemohon mengonfirmasi pekerjaan sudah dilakukan. Utang bantuan balasan (pemohon → tiap pembantu) otomatis tercatat.
-6. **Balasan & selisih** — saat pembantu membuat permintaan bantuan sendiri, semua yang berutang balasan kepadanya otomatis masuk sebagai **peserta balasan** (mengisi kuota, bukan menambah). Bila tidak bisa hadir: kena ganti rugi, kecuali tanggal permintaan pernah diganti (keluar tanpa ganti rugi, utang pindah ke permintaan berikutnya). Setelah pekerjaan itu dikonfirmasi selesai, utang balasan tercatat lunas. Tarif selisih = selisih luas sawah pemohon vs sawah tiap pembantu × tarif Admin; pemilik sawah lebih luas membayar ke yang lebih sempit. Penerima uang menekan “Uang selisih sudah saya terima”.
-7. **Ganti rugi** — bila tidak bisa membalas, pengutang membayar ganti rugi yang ditetapkan Admin per jenis pekerjaan (menu Biaya & Pekerjaan). Peserta balasan yang menolak jadwal langsung kena ganti rugi (tidak ada ganti tanggal) dan keluar dari kegiatan; pemohon memilih pengganti. Tarif selisih sawah tetap berlaku terpisah.
-8. **Laporan** — 3 kategori (Luas sawah salah, Tidak bisa/tidak mau membalas, Masalah lain) dan 3 status (**Baru → Diproses → Selesai**). Bukti foto/PDF dan tanggapan pihak terkait tetap ada.
-9. **Notifikasi** — lonceng di kanan atas.
-
-## Menu Admin
-
-Ringkasan · **Tukar Jasa** (tab Kegiatan & Kewajiban) · **Warga & Sawah** (tab Warga & Sawah) · **Biaya & Pekerjaan** (tab Tarif selisih & Jenis pekerjaan — jumlah orang dan ganti rugi) · Wilayah · Laporan. Dari foto profil: Profil saya, Riwayat, Panduan. Hanya ada **satu tarif aktif**; mengubah tarif = menyimpan angka baru (tarif lama tersimpan sebagai riwayat).
-
-## Akses penuh Admin
-
-Admin dapat **menghapus permanen** permintaan bantuan (beserta kegiatan, pendaftar, utang balasan, laporan terkait), **mengubah & menghapus** data/akun warga, **mengubah & menghapus** bidang sawah, **menandai lunas / menghapus** kewajiban, dan **menghapus** laporan. Setiap penghapusan meminta konfirmasi dulu. Sawah yang masih dipakai di permintaan/kewajiban harus dihapus permintaannya dulu.
-
-## Struktur
+## Susunan folder
 
 ```
-app/
-  (auth)/masuk, daftar, lupa-sandi     Halaman umum
-  (app)/beranda, permintaan, kegiatan, kewajiban, laporan, sawah, riwayat, profil   Warga
-  (app)/rt/...                         Meja kerja Admin (tarif, pekerjaan, wilayah, dst.)
-  actions/                             Server Action (memanggil fungsi RPC database)
-components/                            Komponen UI
-lib/                                   Klien Supabase, sesi & peran, label status, format
-supabase/migrations/                   Skema, RLS, fungsi alur status, storage (0001–0030)
+app/(auth)        halaman masuk, daftar, lupa sandi
+app/(app)         halaman warga (beranda, permintaan, kegiatan, kewajiban, sawah, laporan, profil)
+app/(app)/rt      halaman Admin
+app/actions       server action yang memanggil fungsi di database
+components        komponen tampilan
+lib               koneksi Supabase, sesi login, format angka dan tanggal
+supabase          file migrasi database
 ```
 
-## Keamanan (ringkas)
+## Catatan keamanan
 
-- RLS aktif di semua tabel. Tabel hanya diberi hak **SELECT**; semua perubahan lewat fungsi database (`rbr_*`) yang memeriksa peran, kepemilikan, dan transisi status, lalu mencatat `audit_events`.
-- NIK tidak bisa dibaca dari tabel; Admin melihatnya lewat `rbr_admin_warga`. Bukti laporan di bucket privat `bukti-laporan` (URL bertanda tangan 5 menit).
-- Aplikasi tidak memproses pembayaran; uang hanya dicatat dan dikonfirmasi penerimanya.
+Semua tabel memakai Row Level Security. Warga tidak bisa mengubah data langsung ke tabel, semua perubahan lewat fungsi database yang mengecek dulu siapa penggunanya dan apakah langkahnya sah. NIK tidak bisa dibaca warga lain, dan foto bukti laporan disimpan di bucket privat. Tindakan Admin seperti menghapus data atau menutup utang wajib diberi alasan dan tercatat di log.
 
-## Sebelum deploy (misalnya ke Vercel)
-
-1. Jalankan `npm run build` di komputer sendiri dan pastikan tanpa error.
-2. Di Supabase → **Authentication → URL Configuration**: isi **Site URL** dengan alamat aplikasi (mis. `https://rbr.vercel.app`) dan tambahkan `https://rbr.vercel.app/**` di **Redirect URLs** (biarkan `http://localhost:3000/**` untuk uji lokal). Tanpa ini, tautan lupa sandi Admin kembali ke localhost.
-3. Di Vercel, isi Environment Variables `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (nilainya sama dengan di `lib/config.js`).
-4. Supabase paket Free **dijeda otomatis bila 7 hari tidak dipakai** — buka aplikasi sesekali menjelang presentasi.
-5. Akun warga memakai alamat internal `<username>@warga.rbr.test` yang tidak pernah dikirimi email, jadi pengaturan konfirmasi email tidak memengaruhi warga.
+Kata sandi akun tidak saya tulis di sini.
